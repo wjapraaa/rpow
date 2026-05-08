@@ -1,0 +1,29 @@
+[package]
+name    = "rpow2-miner"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "rpow2-miner"
+path = "src/main.rs"
+
+[dependencies]
+# SHA256 dengan hardware acceleration (SHA-NI on Intel/AMD)
+sha2       = { version = "0.10", features = ["asm"] }
+# Integer → string tanpa heap allocation
+itoa       = "1"
+# HTTP client (blocking, lebih ringan dari async untuk use case ini)
+reqwest    = { version = "0.12", features = ["json", "blocking"] }
+serde      = { version = "1",    features = ["derive"] }
+serde_json = "1"
+dotenvy    = "0.15"
+rand       = "0.8"
+hex        = "0.4"
+ctrlc      = "3"
+
+[profile.release]
+opt-level      = 3       # Agresif optimize
+lto            = true    # Link-Time Optimization — cross-crate inlining
+codegen-units  = 1       # Satu unit → optimizer punya full picture
+panic          = "abort" # Hilangkan stack unwind overhead
+strip          = true    # Strip debug symbols
